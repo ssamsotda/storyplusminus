@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>알쏭달쏭 이야기 문제 식 만들기</title>
 <meta name="claude:search" content="1학년 이야기 문제(문장제) 연습 사이트. 1단계에서는 힌트 말 문장을 더하기 칸과 빼기 칸으로 나누고, 2단계에서는 이야기 문제 12개에서 숫자와 힌트 말을 끌어 칸에 넣어 식을 만들고, 3단계에서는 새 문제 8개를 스스로 식과 답을 써서 확인한다. 크림색 바탕에 남색·하늘색·주황색 카드와 큰 버튼으로 된 태블릿용 수학 게임.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jua@5/index.css">
@@ -21,6 +21,8 @@ button{font-family:inherit;cursor:pointer;border:none}
 .top .sp{flex:1}
 .top>span:first-child,.top .home,#stageName{white-space:nowrap}
 .top .home{flex:none}
+.top .bgm{margin-right:8px;background:#FFF23A}.top .bgm.off{background:#d9d4ca;color:#667}
+@media (max-width:480px){.top{font-size:15px;gap:6px;padding:8px 10px}.top .home{padding:5px 9px;font-size:14px}.top .bgm{margin-right:0}.top>span:first-child{min-width:0;overflow:hidden}.top .t-sub{display:none}}
 @media (max-width:900px){#stageName{display:none}.top{font-size:clamp(17px,3.6vw,24px)}}
 .top .home{background:#fff;color:var(--navy);border-radius:12px;padding:6px 14px;font-size:clamp(15px,2vw,22px)}
 .screen{display:none;padding:0 16px 24px;max-width:1200px;margin:0 auto}
@@ -140,6 +142,14 @@ button{font-family:inherit;cursor:pointer;border:none}
   .pad{gap:7px;padding:10px}.pad button{height:44px;font-size:26px}
   .actions button{font-size:22px;padding:10px 26px}.fb{font-size:20px}
   .plist{margin:2px auto 8px}
+  /* 휴대폰: 숫자판을 화면 아래에 늘 붙여 둠 */
+  #solve.on .pad{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(6px + env(safe-area-inset-bottom));z-index:6;
+    width:min(96vw,420px);grid-template-columns:repeat(4,1fr);gap:6px;padding:8px;box-shadow:0 -6px 20px rgba(31,42,68,.18)}
+  #solve.on .pad button{height:36px;font-size:22px}
+  #solve{padding-bottom:200px}
+  #solve .slot{scroll-margin-bottom:200px;scroll-margin-top:60px}
+  .pcard{font-size:19px!important;padding:8px 14px!important}.plist{font-size:18px}.steps{margin:6px auto 2px}.steps span{padding-top:6px;padding-bottom:6px}
+  .row{padding:6px 10px}.slot.hint{height:42px}
 }
 @media (max-height:520px) and (orientation:landscape){
   .top{margin:6px;padding:6px 12px}.plist{margin:2px auto 4px}
@@ -151,7 +161,7 @@ button{font-family:inherit;cursor:pointer;border:none}
 </style>
 </head>
 <body>
-<div class="top"><span><span class="t1">알</span><span class="t2">쏭</span><span class="t3">달</span><span class="t4">쏭</span> 이야기 문제 <span class="hl">식 만들기</span></span><span class="sp"></span><span id="stageName"></span><button class="home" onclick="go('home')">처음으로</button></div>
+<div class="top"><span><span class="t1">알</span><span class="t2">쏭</span><span class="t3">달</span><span class="t4">쏭</span> <span class="t-sub">이야기 문제 </span><span class="hl">식 만들기</span></span><span class="sp"></span><span id="stageName"></span><button class="home bgm" id="bgmBtn" onclick="toggleBgm()" aria-label="배경 음악">♪ 켬</button><button class="home" onclick="go('home')">처음으로</button></div>
 
 <!-- 홈 -->
 <section class="screen on" id="home">
@@ -287,6 +297,39 @@ const ding=()=>tone(1568,.6);
 const dingdong=()=>{tone(784,.3,0);tone(659,.3,.22);tone(1047,.9,.44);};
 const buzz=()=>tone(160,.35,0,'square',.12);
 
+/* ---------- 배경 음악: 잔잔한 오르골 (파일 없이 만들어서 반복 재생) ---------- */
+let bgmEl=null,bgmOn=true,bgmMaking=false;try{bgmOn=localStorage.getItem('ssBgm')!=='0';}catch(e){}
+function wavFrom(buf){const n=buf.length,ch=2,sr=buf.sampleRate,dv=new DataView(new ArrayBuffer(44+n*ch*2));
+  const w=(o,s)=>{for(let i=0;i<s.length;i++)dv.setUint8(o+i,s.charCodeAt(i));};
+  w(0,'RIFF');dv.setUint32(4,36+n*ch*2,true);w(8,'WAVE');w(12,'fmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,ch,true);
+  dv.setUint32(24,sr,true);dv.setUint32(28,sr*ch*2,true);dv.setUint16(32,ch*2,true);dv.setUint16(34,16,true);w(36,'data');dv.setUint32(40,n*ch*2,true);
+  const L=buf.getChannelData(0),R=buf.getChannelData(1);let o=44;
+  for(let i=0;i<n;i++){dv.setInt16(o,Math.max(-1,Math.min(1,L[i]))*32767,true);dv.setInt16(o+2,Math.max(-1,Math.min(1,R[i]))*32767,true);o+=4;}
+  return new Blob([dv],{type:'audio/wav'});}
+async function makeBgm(){const sr=22050,beat=60/84,bars=8,len=beat*4*bars,oc=new OfflineAudioContext(2,Math.ceil(sr*len),sr);
+  const master=oc.createGain();master.gain.value=.5;master.connect(oc.destination);
+  const note=(f,t,d,v,type)=>{const o=oc.createOscillator(),g=oc.createGain();o.type=type;o.frequency.value=f;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(master);o.start(t);o.stop(t+d+.05);};
+  const hz=m=>440*Math.pow(2,(m-69)/12);
+  const chords=[[60,64,67],[57,60,64],[53,57,60],[55,59,62],[60,64,67],[57,60,64],[53,57,60],[55,59,62]];
+  const mel=[76,79,81,79,76,74,72,74, 72,74,76,79,76,74,72,69, 69,72,74,72,69,67,69,72, 74,76,74,71,67,71,74,79,
+             76,79,81,84,81,79,76,79, 76,74,72,74,76,72,69,72, 69,72,74,76,74,72,69,67, 71,74,72,71,67,74,72,72];
+  chords.forEach((c,i)=>{const t=i*beat*4;c.forEach(m=>note(hz(m-12),t,beat*4.2,.05,'sine'));note(hz(c[0]-24),t,beat*3.8,.07,'sine');});
+  mel.forEach((m,i)=>{const t=i*beat/2;if(i%8===7)return;note(hz(m),t,beat*1.6,.09,'triangle');note(hz(m+12),t,beat*.9,.025,'sine');});
+  const buf=await oc.startRendering();
+  // 끝과 처음이 자연스럽게 이어지도록 살짝 줄였다 키움
+  for(let c=0;c<2;c++){const d=buf.getChannelData(c),f=Math.floor(sr*.05);for(let i=0;i<f;i++){d[i]*=i/f;d[d.length-1-i]*=i/f;}}
+  return URL.createObjectURL(wavFrom(buf));}
+async function startBgm(){if(!bgmOn)return;try{ac().resume();}catch(e){}
+  if(!bgmEl){if(bgmMaking)return;bgmMaking=true;try{bgmEl=new Audio(await makeBgm());bgmEl.loop=true;bgmEl.volume=.35;bgmEl.setAttribute('playsinline','');}catch(e){bgmMaking=false;return;}}
+  if(bgmOn)bgmEl.play().catch(()=>{});}
+function drawBgm(){const b=document.getElementById('bgmBtn');b.textContent=bgmOn?'♪ 켬':'♪ 끔';b.classList.toggle('off',!bgmOn);}
+function toggleBgm(){bgmOn=!bgmOn;try{localStorage.setItem('ssBgm',bgmOn?'1':'0');}catch(e){}drawBgm();if(bgmOn)startBgm();else if(bgmEl)bgmEl.pause();}
+drawBgm();
+// 휴대폰은 화면을 한 번 눌러야 소리가 나므로 첫 터치 때 시작
+['pointerdown','touchend','keydown'].forEach(ev=>addEventListener(ev,function f(e){if(e.target&&e.target.id==='bgmBtn')return;startBgm();},{passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!bgmEl)return;if(document.hidden)bgmEl.pause();else if(bgmOn)bgmEl.play().catch(()=>{});});
+
 /* ---------- 화면 ---------- */
 function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
   document.getElementById('stageName').textContent={sort:'1단계 어디로 갈까요?',sortDone:'1단계',solve:'2단계 이야기 문제 풀기',solveDone:'2단계'}[id]||'';}
@@ -335,16 +378,18 @@ function startSolve(i){go('solve');pi=i;ent={hint:'',a:'',op:'',b:'',c:'',ans:''
 function steps(){const pc0=document.getElementById('pcard');if(mode===3){pc0.classList.remove('find','findk');return;}const sm=innerWidth<600;const S=[[sm?'숫자':'숫자 2개 찾기',!!(ent.a&&ent.b)],[sm?'힌트':'힌트 말 찾기',!!ent.hint],[sm?'+ −':'+ − 고르기',!!ent.op],[sm?'답':'계산·답 쓰기',!!(ent.c&&ent.ans)]];
   const cur=S.findIndex(x=>!x[1]);document.getElementById('steps').innerHTML=S.map((x,i)=>`<span class="${x[1]?'ok':i===cur?'now':''}">${x[1]?'✓ ':(i+1)+'. '}${x[0]}</span>`).join('');
   const pc=document.getElementById('pcard');pc.classList.toggle('find',cur===0);pc.classList.toggle('findk',cur===1);}
-function render(){steps();document.querySelectorAll('#solve .slot').forEach(s=>{const k=s.dataset.k;s.textContent=ent[k]||'';if(k==='hint')s.classList.toggle('full',!!ent.hint);
+function render(){steps();if(innerWidth<=600){requestAnimationFrame(()=>{const el=document.querySelector(`#solve.on .slot[data-k="${sel}"]`);if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'});});}document.querySelectorAll('#solve .slot').forEach(s=>{const k=s.dataset.k;s.textContent=ent[k]||'';if(k==='hint')s.classList.toggle('full',!!ent.hint);
   s.classList.toggle('sel',k===sel);s.classList.remove('good','bad');
   if(k==='op'){s.classList.toggle('plus',ent.op==='+');s.classList.toggle('minus',ent.op==='−');}});}
 document.querySelectorAll('#solve .slot').forEach(s=>s.onclick=()=>{const k=s.dataset.k;if((k==='c'||k==='ans')&&!ent.op){needOp();return;}sel=k;render();});
 const nextEmpty=()=>(!ent.a?'a':!ent.b?'b':!ent.op?'op':!ent.c?'c':!ent.ans?'ans':'ans');
 /* +/- 를 먼저 골라야 계산·답 칸을 쓸 수 있음 */
-function needOp(){if(ent.op)return false;sel='op';render();buzz();
+function needOp(){if(ent.op)return false;if(mode!==3&&!ent.hint)return needHint();sel='op';render();buzz();
   const fb=document.getElementById('fb');fb.className='fb no';fb.textContent='먼저 가운데에 + 나 − 를 골라요!';
   document.querySelectorAll('.opbtns button,.pad .kp,.pad .km').forEach(b=>{b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');});return true;}
-function setOp(o){ent.op=o;sel=nextEmpty();const fb=document.getElementById('fb');if(fb.textContent.startsWith('먼저 가운데')){fb.textContent='';fb.className='fb';}render();maybeCheck();}
+function needHint(){sel='hint';render();buzz();const fb=document.getElementById('fb');fb.className='fb no';fb.textContent='먼저 힌트 말을 찾아 눌러요!';
+  const pc=document.getElementById('pcard');pc.classList.remove('findk');void pc.offsetWidth;pc.classList.add('findk');return true;}
+function setOp(o){if(mode!==3&&!ent.hint){needHint();return;}ent.op=o;sel=nextEmpty();const fb=document.getElementById('fb');if(fb.textContent.startsWith('먼저 가운데')){fb.textContent='';fb.className='fb';}render();maybeCheck();}
 const ORDER=['hint','a','op','b','c','ans'];
 function key(v){if(sel==='hint'&&v!=='⌫'){sel=nextEmpty();}if(v!=='⌫'&&!ent.op&&(sel==='op'||sel==='c'||sel==='ans')){needOp();return;}if(sel==='op'||sel==='hint')return;
   if(v==='⌫'){ent[sel]=ent[sel].slice(0,-1);}
@@ -366,7 +411,7 @@ function moveNext(){const i=ORDER.indexOf(sel);sel=ORDER[Math.min(ORDER.length-1
 /* 숫자·힌트 끌어다 넣기 (누르기도 됨) */
 function putIn(el,k){const isNum=el.classList.contains('n');
   if(isNum){if(!['a','b','c','ans'].includes(k))return false;if((k==='c'||k==='ans')&&!ent.op){needOp();return true;}ent[k]=el.textContent;el.classList.add('on');}
-  else{if(k!=='hint')return false;ent.hint=el.textContent;el.classList.add('on');}
+  else{if(k!=='hint')return false;ent.hint=el.textContent;el.classList.add('on');const fb=document.getElementById('fb');if(fb.textContent.startsWith('먼저 힌트')){fb.textContent='';fb.className='fb';}}
   ding();sel=(k==='hint'&&!ent.op)?'op':nextEmpty();render();maybeCheck();return true;}
 function dragable(el){el.onpointerdown=ev=>{ev.preventDefault();const sx=ev.clientX,sy=ev.clientY;let g=null,over=null;
   const move=e=>{if(!g&&Math.hypot(e.clientX-sx,e.clientY-sy)>8){g=document.createElement('div');g.className='ghost';g.textContent=el.textContent;document.body.appendChild(g);}
