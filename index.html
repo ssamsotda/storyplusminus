@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>알쏭달쏭 이야기 문제 식 만들기</title>
+<meta name="claude:search" content="1학년 이야기 문제(문장제) 연습 사이트. 1단계에서는 힌트 말 문장을 더하기 칸과 빼기 칸으로 나누고, 2단계에서는 이야기 문제 12개에서 숫자와 힌트 말을 끌어 칸에 넣어 식을 만들고, 3단계에서는 새 문제 8개를 스스로 식과 답을 써서 확인한다. 크림색 바탕에 남색·하늘색·주황색 카드와 큰 버튼으로 된 태블릿용 수학 게임.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jua@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/gaegu@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nanum-myeongjo@5/800.css">
+<style>
+:root{--navy:#1F2A44;--cream:#FFF8EE;--sky:#4A90E2;--sky2:#EAF3FD;--coral:#FF6B57;--coral2:#FFEDEA;--gold:#F5A623;--hl:#FFF23A;--red:#E8433A}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:'Jua',sans-serif;color:var(--navy);background:var(--cream);
+  background-image:radial-gradient(#F3E6D2 3px,transparent 3px);background-size:48px 48px;user-select:none;-webkit-user-select:none}
+button{font-family:inherit;cursor:pointer;border:none}
+.top{display:flex;align-items:center;gap:12px;background:var(--navy);color:#fff;margin:12px;padding:10px 18px;border-radius:18px;font-size:clamp(18px,2.6vw,28px)}
+.top .t1{color:#FF6B6B}.top .t2{color:#6FB6FF}.top .t3{color:var(--gold)}.top .t4{color:#4CD08A}
+.top .hl{background:var(--hl);color:var(--navy);border-radius:8px;padding:0 8px}
+.top .sp{flex:1}
+.top>span:first-child,.top .home,#stageName{white-space:nowrap}
+.top .home{flex:none}
+@media (max-width:900px){#stageName{display:none}.top{font-size:clamp(17px,3.6vw,24px)}}
+.top .home{background:#fff;color:var(--navy);border-radius:12px;padding:6px 14px;font-size:clamp(15px,2vw,22px)}
+.screen{display:none;padding:0 16px 24px;max-width:1200px;margin:0 auto}
+.screen.on{display:block}
+/* 홈 */
+.hero{text-align:center;margin-top:4vh}
+.hero h1{font-size:clamp(34px,6vw,72px);margin:.2em 0}
+.hero p{font-size:clamp(18px,2.4vw,28px);margin:.3em 0 1.4em}
+.menu{display:flex;gap:clamp(8px,2vw,24px);justify-content:center;flex-wrap:nowrap;max-width:1040px;margin:0 auto}
+.lvlab{font-size:clamp(16px,1.9vw,21px);color:#778;margin:-10px 0 8px}
+.levels{display:flex;gap:clamp(6px,1.4vw,12px);justify-content:center;flex-wrap:nowrap;margin:-6px auto 22px;max-width:820px}
+.levels button{flex:1 1 0;min-width:0;background:#fff;border:4px solid #E5DCCB;border-radius:20px;padding:10px 6px;color:var(--navy);font-size:clamp(16px,2.6vw,26px);white-space:nowrap}
+.levels button small{display:block;font-size:clamp(11px,1.6vw,16px);color:#778;margin-top:2px}
+.levels button.on{border-color:var(--gold);background:#FFF6D6;box-shadow:0 5px 0 var(--gold)}
+.lvtag{background:var(--gold);color:#fff;border-radius:999px;padding:2px 12px;margin-left:8px;font-size:.8em}
+.mbtn{flex:1 1 0;min-width:0;width:auto;max-width:330px;background:#fff;border:5px solid var(--navy);border-radius:28px;padding:clamp(14px,2.4vw,26px) 6px;font-size:clamp(17px,3.2vw,36px);word-break:keep-all;color:var(--navy);box-shadow:0 8px 0 var(--navy)}
+.mbtn small{display:block;font-size:.55em;color:#667;margin-top:8px}
+.mbtn .step{display:inline-block;background:var(--gold);color:#fff;border-radius:999px;padding:2px 16px;font-size:.6em;margin-bottom:10px}
+.mbtn:active{transform:translateY(6px);box-shadow:0 2px 0 var(--navy)}
+/* 1단계 */
+.sortwrap{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:16px;align-items:start;margin-top:8px}
+.bin{border-radius:24px;border:5px solid;min-height:58vh;padding:12px;display:flex;flex-direction:column;gap:10px}
+.bin.plus{border-color:var(--sky);background:var(--sky2)}.bin.minus{border-color:var(--coral);background:var(--coral2)}
+.bin h3{margin:0 auto 4px;color:#fff;border-radius:999px;padding:6px 22px;font-size:clamp(22px,2.8vw,34px);font-weight:normal}
+.bin.plus h3{background:var(--sky)}.bin.minus h3{background:var(--coral)}
+.chip{background:#fff;border-radius:16px;border:3px solid;padding:8px 10px;font-size:clamp(15px,1.8vw,22px);text-align:center;animation:pop .35s}
+.bin.plus .chip{border-color:var(--sky)}.bin.minus .chip{border-color:var(--coral)}
+.center{display:flex;flex-direction:column;align-items:center;gap:18px;padding-top:2vh}
+.prog{font-size:clamp(18px,2.2vw,26px)}
+.prog b{color:var(--coral);font-weight:normal}
+.qcard{background:#fff;border:6px solid var(--gold);border-radius:26px;padding:28px 18px;font-size:clamp(28px,3.8vw,48px);text-align:center;width:100%;min-height:160px;display:flex;align-items:center;justify-content:center;transition:transform .5s cubic-bezier(.5,-0.3,.6,1.4),opacity .5s}
+.qcard .k{border-radius:10px;padding:0 6px;transition:background .3s}
+.qcard.showk .k{background:var(--hl)}.qcard.okp .k{background:#BFE0FF}.qcard.okm .k{background:#FFD3CC}
+.pcard.opp .k.on,.slot.hint.full.opp{background:#BFE0FF;border-color:var(--sky)}.pcard.opm .k.on,.slot.hint.full.opm{background:#FFD3CC;border-color:var(--coral)}
+.choose{display:flex;gap:16px;width:100%}
+.choose button{flex:1;border-radius:22px;padding:20px 8px;color:#fff;font-size:clamp(26px,3.6vw,44px);box-shadow:0 7px 0 rgba(0,0,0,.18)}
+.choose button:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.bplus{background:var(--sky)}.bminus{background:var(--coral)}
+.msg{min-height:1.6em;font-size:clamp(22px,2.8vw,34px);text-align:center}
+.msg.ok{color:var(--sky)}.msg.no{color:var(--red)}
+.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-14px)}40%,80%{transform:translateX(14px)}}
+@keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.1)}100%{transform:scale(1)}}
+/* 2단계 */
+.plist{display:flex;align-items:center;gap:14px;max-width:700px;margin:4px auto 12px;font-size:clamp(20px,2.4vw,28px)}
+.plist .bar{flex:1;height:16px;background:#fff;border:3px solid var(--navy);border-radius:999px;overflow:hidden}
+.plist .bar i{display:block;height:100%;background:var(--gold);transition:width .4s}
+.plist b{color:var(--coral);font-weight:normal}
+.pcard{background:#fff;border:5px solid var(--navy);border-radius:26px;padding:14px 22px;font-size:clamp(22px,2.9vw,36px);line-height:1.45;text-align:center;position:relative}
+.pcard .n,.pcard .k{position:relative;display:inline-block;padding:0 6px;border-radius:10px;cursor:pointer}
+.pcard .n.on::after{content:'';position:absolute;inset:-4px -6px;border:4px solid var(--red);border-radius:50%;animation:pop .3s}
+.pcard .k.on{background:var(--hl)}
+.slot.hint{min-width:200px;font-family:'Jua',sans-serif;font-size:clamp(26px,3vw,38px);background:#fff}
+.slot.hint.full{background:var(--hl);border-color:var(--gold)}
+.slot.drop{border-color:var(--gold);background:#FFF6D6;transform:scale(1.06)}
+.arrow{font-size:40px}.hintq{font-size:clamp(20px,2.4vw,30px);color:#778}
+.pcard .n,.pcard .k{touch-action:none}
+.ghost{position:fixed;z-index:20;pointer-events:none;background:#fff;border:4px solid var(--gold);border-radius:14px;padding:2px 12px;font-size:40px;box-shadow:0 8px 20px rgba(0,0,0,.2);transform:translate(-50%,-60%) scale(1.1)}
+#solve.mode3 .m2{display:none}#solve.mode2 .m3{display:none}
+/* 문제 글: 시험지 느낌 */
+.pcard,.qcard{font-family:'Nanum Myeongjo',serif;font-weight:800}
+.pcard{text-align:left;word-break:keep-all;font-size:clamp(26px,3vw,38px)!important;line-height:1.7!important;padding:18px 30px!important}
+.pcard .n,.pcard .k{padding:0!important;display:inline!important}.pcard .n{display:inline-block!important;margin:0 6px}.pcard .n.on::after{inset:-4px -9px!important}.pcard .k.on{border-radius:6px;box-shadow:0 0 0 3px currentColor inset;box-shadow:none;padding:0 2px!important}
+.steps{display:flex;justify-content:center;margin:8px auto 4px;max-width:900px}
+.steps span{flex:1;min-width:0;text-align:center;background:#E9E3D8;color:#8a8f9c;padding:10px 6px 10px 26px;margin-left:-14px;font-size:clamp(14px,1.9vw,22px);white-space:nowrap;
+  clip-path:polygon(0 0,calc(100% - 20px) 0,100% 50%,calc(100% - 20px) 100%,0 100%,20px 50%)}
+.steps span:first-child{margin-left:0;padding-left:14px;clip-path:polygon(0 0,calc(100% - 20px) 0,100% 50%,calc(100% - 20px) 100%,0 100%)}
+.steps span.ok{background:#3FB37F;color:#fff}
+.steps span.now{background:var(--gold);color:#fff;animation:nudge 1s infinite}
+@keyframes nudge{50%{transform:translateX(6px)}}
+#solve.mode3 .steps{display:none}#solve.mode2 #tip{display:none}
+.pcard.find .n,.pcard.findk .k{animation:blink 1.4s infinite}
+@keyframes blink{50%{background:#FFF1C2}}
+.tip{font-size:clamp(15px,1.8vw,20px);color:#778;text-align:center;margin:4px 0 6px}
+.work{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:start;margin-top:6px}
+.rows{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border-radius:22px;padding:12px 16px;border:3px solid #E5DCCB}
+.lab{background:var(--navy);color:#fff;border-radius:12px;padding:6px 16px;font-size:clamp(22px,2.6vw,32px)}
+.eqrow{flex-wrap:nowrap;overflow:hidden}.eqrow .slot{min-width:0;width:clamp(44px,7vw,76px);flex:none;height:auto!important;aspect-ratio:1/0.9}.eqrow .slot.op{aspect-ratio:1}.eqrow .eqs{flex:none}
+.slot{min-width:76px;height:66px;border:4px solid #9AA3B2;border-radius:16px;display:flex;align-items:center;justify-content:center;font-family:'Gaegu',cursive;font-weight:700;font-size:56px;color:var(--navy);background:#fff;padding:0 8px}
+.slot.sel{border-color:var(--gold);box-shadow:0 0 0 5px #FFE4A8}
+.slot.op{min-width:80px;border-radius:50%;border-style:dashed}
+.slot.op.plus{color:var(--sky);border-color:var(--sky);border-style:solid}.slot.op.minus{color:var(--coral);border-color:var(--coral);border-style:solid}
+.slot.good{border-color:#3FB37F;background:#EAF9F0}.slot.bad{border-color:var(--red);background:#FFECEA}
+.eqs{font-size:52px}
+.unit{font-size:clamp(26px,3vw,38px)}
+.opbtns{display:flex;gap:10px}
+.opbtns button{border-radius:16px;padding:10px 18px;color:#fff;font-size:clamp(20px,2.4vw,30px)}
+.pad{display:grid;grid-template-columns:repeat(4,clamp(46px,5.6vw,72px));gap:10px;background:#fff;padding:14px;border-radius:22px;border:3px solid #E5DCCB}
+.pad button{height:clamp(50px,6vw,62px);border-radius:16px;background:var(--cream);border:3px solid var(--navy);font-size:34px;color:var(--navy)}
+.pad button:active{background:var(--hl)}
+.pad .wide{grid-column:span 2}
+.pad .kp{background:var(--sky);color:#fff;border-color:var(--sky)}.pad .km{background:var(--coral);color:#fff;border-color:var(--coral)}
+.actions{display:flex;gap:14px;justify-content:center;margin-top:6px}
+.actions button{border-radius:20px;padding:14px 34px;font-size:clamp(24px,3vw,36px);color:#fff;background:var(--navy);box-shadow:0 6px 0 #0b1222}
+.actions .next{background:#3FB37F;box-shadow:0 6px 0 #26794f}
+.fb{text-align:center;font-size:clamp(22px,2.8vw,34px);min-height:1.3em;margin-top:4px}
+.fb.ok{color:#2E9E66}.fb.no{color:var(--red)}
+.big{display:inline-block;background:#C9F0D6;border-radius:10px;padding:0 8px}
+/* 끝 */
+.done-box{text-align:center;background:#fff;border:6px solid var(--gold);border-radius:30px;padding:30px;margin:6vh auto 0;max-width:720px}
+.done-box h2{font-size:clamp(36px,5vw,60px);margin:.2em 0}
+.done-box p{font-size:clamp(20px,2.6vw,30px)}
+.stars{font-size:52px;letter-spacing:6px}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:9}
+@media (max-width:820px){.sortwrap{grid-template-columns:1fr 1fr}.sortwrap .center{grid-column:1/3;order:-1}.bin{min-height:30vh}
+  .slot{min-width:58px;height:58px;font-size:42px}.slot.op{min-width:58px}.eqrow .slot{width:clamp(40px,8.5vw,64px);height:clamp(44px,8.5vw,58px);font-size:clamp(28px,6vw,42px)}.eqrow .eqs{font-size:clamp(26px,5vw,38px)}.eqrow{gap:clamp(4px,1.2vw,8px)}.slot.hint{min-width:130px}.eqs{font-size:38px}.row{gap:8px;padding:10px}.lab{padding:4px 10px}}
+@media (max-width:680px){.work{grid-template-columns:1fr}.pad{justify-self:center}}
+@media (max-width:600px){
+  .screen{padding:0 10px 16px}.top{margin:8px;padding:8px 12px}
+  .pcard{font-size:21px!important;padding:10px 16px!important;line-height:1.6!important;border-width:4px}
+  .steps span{font-size:14px;padding:8px 4px 8px 22px}.steps span:first-child{padding-left:10px}
+  .rows{gap:8px}.row{padding:8px 10px;gap:8px;border-width:2px}.row.m2{flex-wrap:nowrap}
+  .slot.hint{min-width:88px;height:48px;font-size:22px}.arrow{display:none}
+  .opbtns{gap:6px}.opbtns button{font-size:17px;padding:8px 10px}
+  .lab{font-size:18px;padding:4px 8px}.unit{font-size:22px}
+  .pad{gap:7px;padding:10px}.pad button{height:44px;font-size:26px}
+  .actions button{font-size:22px;padding:10px 26px}.fb{font-size:20px}
+  .plist{margin:2px auto 8px}
+}
+@media (max-height:520px) and (orientation:landscape){
+  .top{margin:6px;padding:6px 12px}.plist{margin:2px auto 4px}
+  .pcard{font-size:20px!important;padding:8px 16px!important;line-height:1.5!important}
+  .steps{margin:4px auto 2px}.steps span{padding-top:5px;padding-bottom:5px;font-size:14px}
+  .rows{gap:6px}.row{padding:6px 10px}.slot,.eqrow .slot{height:44px!important;min-width:44px}.slot.hint{height:40px}
+  .pad{gap:5px;padding:8px}.pad button{height:36px;font-size:22px}.work{margin-top:4px}
+}
+</style>
+</head>
+<body>
+<div class="top"><span><span class="t1">알</span><span class="t2">쏭</span><span class="t3">달</span><span class="t4">쏭</span> 이야기 문제 <span class="hl">식 만들기</span></span><span class="sp"></span><span id="stageName"></span><button class="home" onclick="go('home')">처음으로</button></div>
+
+<!-- 홈 -->
+<section class="screen on" id="home">
+  <div class="hero">
+    <h1>이야기 문제 식 만들기</h1>
+    <p>힌트 말을 찾으면<br>더하기인지 빼기인지 알 수 있어요!</p>
+    <div class="lvlab">숫자 크기를 골라요</div><div class="levels" id="levels"></div>
+    <div class="menu">
+      <button class="mbtn" onclick="startSort()"><span class="step">1단계</span><br>어디로 갈까요?<small>더하기 말, 빼기 말 나누기</small></button>
+      <button class="mbtn" onclick="startMode(2)"><span class="step">2단계</span><br>이야기 문제 풀기<small>숫자·힌트 가져와서 식 만들기</small></button>
+      <button class="mbtn" onclick="startMode(3)"><span class="step">3단계</span><br>스스로 식 쓰기<small>혼자서 식 쓰고 답 쓰기</small></button>
+    </div>
+  </div>
+</section>
+
+<!-- 1단계 -->
+<section class="screen" id="sort">
+  <div class="sortwrap">
+    <div class="bin plus" id="binPlus"><h3>+ 더하기</h3></div>
+    <div class="center">
+      <div class="prog" id="sortProg"></div>
+      <div class="qcard" id="qcard"></div>
+      <div class="choose"><button class="bplus" onclick="pick('+')">+ 더하기</button><button class="bminus" onclick="pick('−')">− 빼기</button></div>
+      <div class="msg" id="sortMsg">어디로 갈까요?</div>
+    </div>
+    <div class="bin minus" id="binMinus"><h3>− 빼기</h3></div>
+  </div>
+</section>
+
+<!-- 1단계 끝 -->
+<section class="screen" id="sortDone">
+  <div class="done-box">
+    <div class="stars" id="sortStars"></div>
+    <h2>1단계 통과!</h2>
+    <p id="sortScore"></p>
+    <p><span style="color:var(--sky)">모두 · 합하면 · ~보다 큰 수</span> → 더하기<br><span style="color:var(--coral)">남았을까요 · 더 많을까요 · ~보다 작은 수</span> → 빼기</p>
+    <div class="actions"><button onclick="startSort()">다시 하기</button><button class="next" onclick="startMode(2)">2단계로 가기</button></div>
+  </div>
+</section>
+
+<!-- 2단계 -->
+<section class="screen" id="solve">
+  <div class="plist" id="plist"></div>
+  <div class="pcard" id="pcard"></div>
+  <div class="tip" id="tip"></div><div class="steps" id="steps"></div>
+  <div class="work">
+    <div class="rows">
+      <div class="row m2"><span class="lab">힌트</span><div class="slot hint" data-k="hint"></div><span class="arrow">→</span><div class="opbtns"><button class="bplus" onclick="setOp('+')">+ 더하기</button><button class="bminus" onclick="setOp('−')">− 빼기</button></div></div>
+      <div class="row eqrow"><span class="lab">식</span>
+        <div class="slot" data-k="a"></div><div class="slot op" data-k="op"></div><div class="slot" data-k="b"></div><span class="eqs">=</span><div class="slot" data-k="c"></div>
+      </div>
+      <div class="row"><span class="lab">답</span><div class="slot" data-k="ans"></div><span class="unit" id="unit"></span></div>
+    </div>
+    <div class="pad" id="pad"></div>
+  </div>
+  <div class="fb" id="fb"></div>
+  <div class="actions"><button onclick="check()">확인하기</button><button class="next" id="nextBtn" onclick="nextProb()" style="display:none">다음 문제</button></div>
+</section>
+
+<!-- 2단계 끝 -->
+<section class="screen" id="solveDone">
+  <div class="done-box">
+    <div class="stars">⭐⭐⭐</div>
+    <h2 id="doneTitle">모두 풀었어요!</h2>
+    <p>숫자에 ○, 힌트 말을 찾고<br>빼기는 <span class="big">큰 수 먼저 쓰기!</span></p>
+    <div class="actions"><button onclick="startMode(mode)">처음부터 다시</button><button class="next" id="doneNext" onclick="startMode(3)">3단계로 가기</button></div>
+  </div>
+</section>
+<canvas id="confetti"></canvas>
+
+<script>
+/* ---------- 데이터 ---------- */
+// 1단계: 힌트 말 문장
+const SORT_BANK=[
+ ['[모두] 몇 마리일까요?','+'],['[모두] 몇 개일까요?','+'],['[모두] 몇 명일까요?','+'],
+ ['[합하면] 몇 개일까요?','+'],['[합하면] 몇 자루일까요?','+'],
+ ['7보다 3 [큰 수]는?','+'],['10보다 5 [큰 수]는?','+'],
+ ['몇 개 [남았을까요?]','−'],['몇 마리 [남았을까요?]','−'],
+ ['몇 장 [더 많을까요?]','−'],['몇 명 [더 많을까요?]','−'],
+ ['9보다 4 [작은 수]는?','−'],['15보다 6 [작은 수]는?','−']
+];
+const SORT_N=10;
+// 2단계: 이야기 문제 ({숫자}, [힌트 말]) — 어절대로 줄바꿈
+const PROBS=[
+ {l:['연못에 오리가 {8}마리 있습니다.','오리 {5}마리가 더 왔습니다.','오리는 [모두] 몇 마리일까요?'],op:'+',a:8,b:5,u:'마리'},
+ {l:['빨간 구슬이 {9}개,','파란 구슬이 {6}개 있습니다.','구슬을 [합하면] 몇 개일까요?'],op:'+',a:9,b:6,u:'개'},
+ {l:['준호가 생각한 수는','{7}보다 {6} [큰 수]입니다.','준호가 생각한 수는 얼마일까요?'],op:'+',a:7,b:6,u:''},
+ {l:['바구니에 사과가 {16}개 있습니다.','그중 {9}개를 먹었습니다.','사과는 몇 개 [남았을까요?]'],op:'−',a:16,b:9,u:'개'},
+ {l:['지호는 딱지가 {8}장 있고,','하은이는 {14}장 있습니다.','하은이는 지호보다','딱지가 몇 장 [더 많을까요?]'],op:'−',a:14,b:8,u:'장'},
+ {l:['서연이가 생각한 수는','{13}보다 {5} [작은 수]입니다.','서연이가 생각한 수는 얼마일까요?'],op:'−',a:13,b:5,u:''},
+ {l:['꽃밭에 나비가 {7}마리 있습니다.','나비 {4}마리가 더 날아왔습니다.','나비는 [모두] 몇 마리일까요?'],op:'+',a:7,b:4,u:'마리'},
+ {l:['풍선이 {15}개 있었습니다.','그중 {7}개가 터졌습니다.','풍선은 몇 개 [남았을까요?]'],op:'−',a:15,b:7,u:'개'},
+ {l:['민서는 연필이 {6}자루,','동생은 연필이 {8}자루 있습니다.','두 사람의 연필을 [합하면]','몇 자루일까요?'],op:'+',a:6,b:8,u:'자루'},
+ {l:['운동장에 남학생이 {12}명,','여학생이 {9}명 있습니다.','남학생은 여학생보다','몇 명 [더 많을까요?]'],op:'−',a:12,b:9,u:'명'},
+ {l:['어떤 수는','{9}보다 {3} [큰 수]입니다.','어떤 수는 얼마일까요?'],op:'+',a:9,b:3,u:''},
+ {l:['어떤 수는','{11}보다 {4} [작은 수]입니다.','어떤 수는 얼마일까요?'],op:'−',a:11,b:4,u:''}
+];
+
+const PROBS3=[
+ {l:['주차장에 자동차가 {9}대 있습니다.','자동차 {6}대가 더 들어왔습니다.','자동차는 [모두] 몇 대일까요?'],op:'+',a:9,b:6,u:'대'},
+ {l:['쿠키가 {17}개 있었습니다.','그중 {8}개를 먹었습니다.','쿠키는 몇 개 [남았을까요?]'],op:'−',a:17,b:8,u:'개'},
+ {l:['도윤이는 색종이가 {5}장,','수아는 색종이가 {7}장 있습니다.','두 사람의 색종이를 [합하면]','몇 장일까요?'],op:'+',a:5,b:7,u:'장'},
+ {l:['지우는 줄넘기를 {13}번,','민호는 {7}번 넘었습니다.','지우는 민호보다','몇 번 [더 많을까요?]'],op:'−',a:13,b:7,u:'번'},
+ {l:['어떤 수는','{8}보다 {5} [큰 수]입니다.','어떤 수는 얼마일까요?'],op:'+',a:8,b:5,u:''},
+ {l:['나무에 참새가 {11}마리 있었습니다.','그중 {3}마리가 날아갔습니다.','참새는 몇 마리 [남았을까요?]'],op:'−',a:11,b:3,u:'마리'},
+ {l:['어항에 금붕어가 {4}마리 있습니다.','금붕어 {9}마리를 더 넣었습니다.','금붕어는 [모두] 몇 마리일까요?'],op:'+',a:4,b:9,u:'마리'},
+ {l:['어떤 수는','{14}보다 {6} [작은 수]입니다.','어떤 수는 얼마일까요?'],op:'−',a:14,b:6,u:''}
+];
+let mode=2,CUR=[],LV=1;try{LV=+localStorage.getItem('ssLv')||1;}catch(e){}
+const LVS=[[1,'레벨 1','합·차 10까지'],[2,'레벨 2','받아올림·받아내림'],[3,'레벨 3','두 자리 수']];
+function drawLv(){document.getElementById('levels').innerHTML=LVS.map(([n,t,d])=>`<button class="${n===LV?'on':''}" onclick="setLv(${n})">${t}<small>${d}</small></button>`).join('');}
+function setLv(n){LV=n;try{localStorage.setItem('ssLv',n);}catch(e){}drawLv();ding();}
+drawLv();const PL=()=>CUR;
+/* 문장은 그대로, 숫자만 새로 */
+const R=(lo,hi)=>lo+Math.floor(Math.random()*(hi-lo+1));
+function remake(t){const nums=t.l.join(' ').match(/\{(\d+)\}/g).map(x=>+x.slice(1,-1));const aFirst=nums[0]===t.a;
+  let a,b;
+  if(LV===1){if(t.op==='+'){do{a=R(1,9);b=R(1,9);}while(a+b>10||a+b<3||a===b);}else{do{a=R(3,10);b=R(1,9);}while(b>=a);}}
+  else if(LV===2){if(t.op==='+'){do{a=R(2,9);b=R(2,9);}while(a+b<11);}else{do{a=R(11,18);b=R(2,9);}while(a%10>=b||a-b<2);}}
+  else{ // 두 자리 수, 받아올림·받아내림 없음
+    if(t.op==='+'){do{a=R(11,59);b=Math.random()<.4?R(1,8):R(10,39);}while((a%10)+(b%10)>9||a+b>99);}
+    else{do{a=R(21,99);b=Math.random()<.4?R(1,8):R(10,a-10);}while((a%10)<(b%10)||a-b<2);}}
+  const order=aFirst?[a,b]:[b,a];let i=0;
+  return {...t,a,b,l:t.l.map(line=>line.replace(/\{\d+\}/g,()=>'{'+order[i++]+'}'))};}
+function startMode(m){mode=m;CUR=(m===3?PROBS3:PROBS).map(remake);startSolve(0);}
+
+/* ---------- 소리 ---------- */
+let AC;function ac(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();return AC;}
+function tone(f,d,t0=0,type='sine',v=.25){const c=ac(),o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;
+  g.gain.setValueAtTime(0,c.currentTime+t0);g.gain.linearRampToValueAtTime(v,c.currentTime+t0+.01);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+t0+d);
+  o.connect(g).connect(c.destination);o.start(c.currentTime+t0);o.stop(c.currentTime+t0+d+.05);}
+const ding=()=>tone(1568,.6);
+const dingdong=()=>{tone(784,.3,0);tone(659,.3,.22);tone(1047,.9,.44);};
+const buzz=()=>tone(160,.35,0,'square',.12);
+
+/* ---------- 화면 ---------- */
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
+  document.getElementById('stageName').textContent={sort:'1단계 어디로 갈까요?',sortDone:'1단계',solve:'2단계 이야기 문제 풀기',solveDone:'2단계'}[id]||'';}
+const hlText=s=>s.replace(/\[([^\]]+)\]/g,'<span class="k">$1</span>');
+
+/* ---------- 1단계 ---------- */
+let sq=[],si=0,sRight=0,sTry=0,sLock=false;
+function startSort(){go('sort');
+  const pool=[...SORT_BANK].sort(()=>Math.random()-.5);
+  // 더하기 5, 빼기 5
+  const p=pool.filter(x=>x[1]==='+').slice(0,5),m=pool.filter(x=>x[1]==='−').slice(0,5);
+  sq=[...p,...m].sort(()=>Math.random()-.5);si=0;sRight=0;
+  document.querySelectorAll('.bin .chip').forEach(c=>c.remove());showSort();}
+function showSort(){sTry=0;sLock=false;const q=document.getElementById('qcard');
+  q.style.transition='none';q.style.transform='scale(.5)';q.style.opacity='0';q.className='qcard';q.innerHTML='<span>'+hlText(sq[si][0])+'</span>';
+  requestAnimationFrame(()=>{requestAnimationFrame(()=>{q.style.transition='';q.style.transform='';q.style.opacity='1';});});
+  document.getElementById('sortProg').innerHTML=`<b>${si+1}</b> / ${sq.length}`;
+  const m=document.getElementById('sortMsg');m.className='msg';m.textContent='어디로 갈까요?';}
+function pick(op){if(sLock)return;const q=document.getElementById('qcard'),m=document.getElementById('sortMsg'),it=sq[si];
+  if(op===it[1]){sLock=true;if(sTry===0)sRight++;q.classList.add('showk',op==='+'?'okp':'okm');ding();
+    m.className='msg ok';m.textContent=op==='+'?'맞아요! 더하기!':'맞아요! 빼기!';
+    const bin=document.getElementById(op==='+'?'binPlus':'binMinus');
+    const br=bin.getBoundingClientRect(),qr=q.getBoundingClientRect();
+    setTimeout(()=>{q.style.transform=`translate(${br.left+br.width/2-(qr.left+qr.width/2)}px,${br.top+120-(qr.top+qr.height/2)}px) scale(.35)`;q.style.opacity='0';},500);
+    setTimeout(()=>{const c=document.createElement('div');c.className='chip';c.innerHTML=hlText(it[0]).replace(/class="k"/g,`style="background:${op==='+'?'#BFE0FF':'#FFD3CC'};border-radius:6px;padding:0 4px"`);bin.appendChild(c);
+      si++;if(si<sq.length)showSort();else sortFinish();},1100);
+  }else{sTry++;buzz();q.classList.remove('shake');void q.offsetWidth;q.classList.add('shake');
+    m.className='msg no';m.textContent='다시 생각해 봐요! 노란 힌트 말을 보세요.';q.classList.add('showk');}}
+function sortFinish(){setTimeout(()=>{go('sortDone');const st=sRight>=9?3:sRight>=6?2:1;
+  document.getElementById('sortStars').textContent='⭐'.repeat(st)+'☆'.repeat(3-st);
+  document.getElementById('sortScore').textContent=`${sq.length}문제 중 한 번에 ${sRight}문제를 맞혔어요!`;dingdong();confetti();},300);}
+
+/* ---------- 2단계 ---------- */
+let pi=0,ent={},sel='hint',solved=new Set();
+function buildList(){document.getElementById('plist').innerHTML=`<span><b>${pi+1}</b> / ${PL().length}</span><span class="bar"><i style="width:${(pi+1)/PROBS.length*100}%"></i></span>`;}
+function startSolve(i){go('solve');pi=i;ent={hint:'',a:'',op:'',b:'',c:'',ans:''};sel='hint';done=false;clearTimeout(window._nx);
+  const p=PL()[i];const sv=document.getElementById('solve');sv.classList.toggle('mode3',mode===3);sv.classList.toggle('mode2',mode!==3);
+  document.getElementById('tip').textContent=mode===3?'문제를 읽고 스스로 식을 써 보세요!':'문제 속 숫자와 힌트 말을 눌러 보세요! (끌어서 넣어도 돼요)';
+  if(mode===3)sel='a';document.getElementById('stageName').innerHTML=(mode===3?'3단계 스스로 식 쓰기':'2단계 이야기 문제 풀기')+`<span class="lvtag">레벨 ${LV}</span>`;
+  document.getElementById('pcard').innerHTML=p.l.map(line=>line.replace(/\{(\d+)\}/g,'<span class="n">$1</span>').replace(/\[([^\]]+)\]/g,'<span class="k">$1</span>')).join(' ');
+  if(mode!==3)document.querySelectorAll('#pcard .n,#pcard .k').forEach(dragable);else document.querySelectorAll('#pcard .n,#pcard .k').forEach(e=>{e.style.cursor='default';e.style.padding='0';});
+  document.getElementById('unit').textContent=p.u;
+  const pc=document.getElementById('pcard'),hs=document.querySelector('.slot.hint');['opp','opm'].forEach(k=>{pc.classList.remove(k);hs.classList.remove(k);});
+  document.getElementById('fb').textContent='';document.getElementById('fb').className='fb';
+  document.getElementById('nextBtn').style.display='none';buildList();render();}
+function steps(){const pc0=document.getElementById('pcard');if(mode===3){pc0.classList.remove('find','findk');return;}const sm=innerWidth<600;const S=[[sm?'숫자':'숫자 2개 찾기',!!(ent.a&&ent.b)],[sm?'힌트':'힌트 말 찾기',!!ent.hint],[sm?'+ −':'+ − 고르기',!!ent.op],[sm?'답':'계산·답 쓰기',!!(ent.c&&ent.ans)]];
+  const cur=S.findIndex(x=>!x[1]);document.getElementById('steps').innerHTML=S.map((x,i)=>`<span class="${x[1]?'ok':i===cur?'now':''}">${x[1]?'✓ ':(i+1)+'. '}${x[0]}</span>`).join('');
+  const pc=document.getElementById('pcard');pc.classList.toggle('find',cur===0);pc.classList.toggle('findk',cur===1);}
+function render(){steps();document.querySelectorAll('#solve .slot').forEach(s=>{const k=s.dataset.k;s.textContent=ent[k]||'';if(k==='hint')s.classList.toggle('full',!!ent.hint);
+  s.classList.toggle('sel',k===sel);s.classList.remove('good','bad');
+  if(k==='op'){s.classList.toggle('plus',ent.op==='+');s.classList.toggle('minus',ent.op==='−');}});}
+document.querySelectorAll('#solve .slot').forEach(s=>s.onclick=()=>{const k=s.dataset.k;if((k==='c'||k==='ans')&&!ent.op){needOp();return;}sel=k;render();});
+const nextEmpty=()=>(!ent.a?'a':!ent.b?'b':!ent.op?'op':!ent.c?'c':!ent.ans?'ans':'ans');
+/* +/- 를 먼저 골라야 계산·답 칸을 쓸 수 있음 */
+function needOp(){if(ent.op)return false;sel='op';render();buzz();
+  const fb=document.getElementById('fb');fb.className='fb no';fb.textContent='먼저 가운데에 + 나 − 를 골라요!';
+  document.querySelectorAll('.opbtns button,.pad .kp,.pad .km').forEach(b=>{b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');});return true;}
+function setOp(o){ent.op=o;sel=nextEmpty();const fb=document.getElementById('fb');if(fb.textContent.startsWith('먼저 가운데')){fb.textContent='';fb.className='fb';}render();maybeCheck();}
+const ORDER=['hint','a','op','b','c','ans'];
+function key(v){if(sel==='hint'&&v!=='⌫'){sel=nextEmpty();}if(v!=='⌫'&&!ent.op&&(sel==='op'||sel==='c'||sel==='ans')){needOp();return;}if(sel==='op'||sel==='hint')return;
+  if(v==='⌫'){ent[sel]=ent[sel].slice(0,-1);}
+  else if(ent[sel].length<2){ent[sel]+=v;autoAdv();}
+  render();maybeCheck();}
+/* 다 쓴 칸은 저절로 다음 칸으로 (1을 누르고 13을 쓰려는 중이면 기다림) */
+function autoAdv(){const v=ent[sel],p=PL()[pi];
+  if(sel==='a'||sel==='b'){const ns=[p.a,p.b].map(String),other=ent[sel==='a'?'b':'a'];if(other){const j=ns.indexOf(other);if(j>=0)ns.splice(j,1);}
+    const done=v.length===2||(ns.includes(v)&&!ns.some(n=>n!==v&&n.startsWith(v)));
+    if(done)sel=sel==='a'&&!ent.op?'op':nextEmpty();}
+  else if(sel==='c'){if(v.length>=String(ans_()).length)sel=nextEmpty();}}
+function ans_(){const p=PL()[pi];return p.op==='+'?p.a+p.b:p.a-p.b;}
+function moveNext(){const i=ORDER.indexOf(sel);sel=ORDER[Math.min(ORDER.length-1,i+1)];render();}
+(function(){const pad=document.getElementById('pad');['7','8','9','+','4','5','6','−','1','2','3','0','⌫','다음 ▶'].forEach(v=>{const b=document.createElement('button');b.textContent=v;
+  if(v==='다음 ▶'){b.style.fontSize='22px';b.style.whiteSpace='nowrap';b.className='wide';b.onclick=moveNext;}
+  else if(v==='+'||v==='−'){b.className=v==='+'?'kp':'km';b.onclick=()=>setOp(v);}
+  else if(v==='⌫'){b.textContent='지우기';b.className='wide';b.style.fontSize='22px';b.style.whiteSpace='nowrap';b.onclick=()=>key('⌫');}
+  else b.onclick=()=>key(v);pad.appendChild(b);});})();
+/* 숫자·힌트 끌어다 넣기 (누르기도 됨) */
+function putIn(el,k){const isNum=el.classList.contains('n');
+  if(isNum){if(!['a','b','c','ans'].includes(k))return false;if((k==='c'||k==='ans')&&!ent.op){needOp();return true;}ent[k]=el.textContent;el.classList.add('on');}
+  else{if(k!=='hint')return false;ent.hint=el.textContent;el.classList.add('on');}
+  ding();sel=(k==='hint'&&!ent.op)?'op':nextEmpty();render();maybeCheck();return true;}
+function dragable(el){el.onpointerdown=ev=>{ev.preventDefault();const sx=ev.clientX,sy=ev.clientY;let g=null,over=null;
+  const move=e=>{if(!g&&Math.hypot(e.clientX-sx,e.clientY-sy)>8){g=document.createElement('div');g.className='ghost';g.textContent=el.textContent;document.body.appendChild(g);}
+    if(!g)return;g.style.left=e.clientX+'px';g.style.top=e.clientY+'px';
+    const t=document.elementFromPoint(e.clientX,e.clientY),sl=t&&t.closest('#solve .slot');if(over&&over!==sl)over.classList.remove('drop');over=sl;if(sl)sl.classList.add('drop');};
+  const up=e=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);
+    if(over)over.classList.remove('drop');
+    if(g){g.remove();if(over&&!putIn(el,over.dataset.k)){buzz();}}
+    else{ // 눌렀을 때: 알맞은 칸에 넣기
+      if(el.classList.contains('k'))putIn(el,'hint');
+      else{const k=['a','b','c','ans'].includes(sel)?sel:(!ent.a?'a':(!ent.b?'b':null));if(k)putIn(el,k);}}};
+  addEventListener('pointermove',move);addEventListener('pointerup',up);};}
+function mark(k,ok){const s=document.querySelector(`#solve .slot[data-k="${k}"]`);s.classList.add(ok?'good':'bad');}
+function check(){const p=PL()[pi],fb=document.getElementById('fb');
+  const a=+ent.a,b=+ent.b,c=+ent.c,ans=+ent.ans,right=p.op==='+'?p.a+p.b:p.a-p.b;
+  if(!ent.a||!ent.op||!ent.b||!ent.c){fb.className='fb no';fb.textContent='식을 끝까지 써 볼까요?';buzz();return;}
+  render();
+  if(ent.op!==p.op){mark('op',false);fb.className='fb no';const hw=p.l.join(' ').match(/\[([^\]]+)\]/)[1],lc=hw.replace(/[^가-힣]/g,'').slice(-1),jo=lc&&(lc.charCodeAt(0)-44032)%28?'을':'를';fb.innerHTML=`힌트 말 「${hw}」${jo} 다시 보세요. ${p.op==='+'?'더하기':'빼기'}예요!`;
+    document.querySelectorAll('#pcard .k').forEach(e=>e.classList.add('on'));buzz();return;}
+  mark('op',true);
+  const nums=[p.a,p.b].sort((x,y)=>x-y).join();
+  if([a,b].sort((x,y)=>x-y).join()!==nums){mark('a',false);mark('b',false);fb.className='fb no';fb.textContent='문제 속 숫자를 다시 찾아 ○ 해 보세요.';buzz();return;}
+  if(p.op==='−'&&a<b){mark('a',false);mark('b',false);fb.className='fb no';fb.innerHTML='빼기는 <span class="big">큰 수 먼저 쓰기!</span>';buzz();return;}
+  mark('a',true);mark('b',true);
+  if(c!==right){mark('c',false);fb.className='fb no';fb.textContent='식은 맞았어요! 계산을 다시 해 볼까요?';buzz();return;}
+  mark('c',true);
+  if(!ent.ans){sel='ans';render();mark('op',true);mark('a',true);mark('b',true);mark('c',true);fb.className='fb ok';fb.textContent='식 완성! 이제 답을 써요.';ding();return;}
+  if(ans!==right){mark('ans',false);fb.className='fb no';fb.textContent='답은 식의 계산 결과와 같아요.';buzz();return;}
+  mark('ans',true);solved.add(pi);buildList();
+  if(mode!==3&&!ent.hint){ent.hint=(p.l.join(' ').match(/\[([^\]]+)\]/)||[])[1]||'';render();}
+  {const oc=p.op==='+'?'opp':'opm';document.getElementById('pcard').classList.add(oc);document.querySelector('.slot.hint').classList.add(oc);document.querySelectorAll('#pcard .k').forEach(e=>e.classList.add('on'));}
+  fb.className='fb ok';fb.textContent=`정답! 답: ${right}${p.u}`;dingdong();confetti(60);done=true;
+  clearTimeout(window._nx);window._nx=setTimeout(nextProb,1700);}
+/* 답 칸까지 다 쓰면 저절로 확인 */
+let done=false;
+function maybeCheck(){if(done)return;const v=ent.ans;
+  if(ent.a&&ent.op&&ent.b&&ent.c&&v&&v.length>=String(ans_()).length)check();}
+function nextProb(){if(pi+1<PL().length)startSolve(pi+1);else{go('solveDone');
+  document.getElementById('doneTitle').textContent=mode===3?'3단계까지 모두 풀었어요!':'2단계를 모두 풀었어요!';
+  const dn=document.getElementById('doneNext');if(mode===3){dn.textContent='처음으로';dn.onclick=()=>go('home');}else{dn.textContent='3단계로 가기';dn.onclick=()=>startMode(3);}
+  confetti();dingdong();}}
+
+/* ---------- 색종이 ---------- */
+function confetti(n=140){const cv=document.getElementById('confetti'),x=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;
+  const C=['#FF6B6B','#4A90E2','#F5A623','#4CD08A','#FFF23A'];const P=Array.from({length:n},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.4,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,r:Math.random()*6,c:C[Math.floor(Math.random()*5)],s:6+Math.random()*8}));
+  let f=0;(function loop(){x.clearRect(0,0,cv.width,cv.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore();});
+    if(++f<150)requestAnimationFrame(loop);else x.clearRect(0,0,cv.width,cv.height);})();}
+</script>
+</body>
+</html>
